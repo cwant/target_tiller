@@ -26,9 +26,21 @@ class TransactionsConfigsLoaderYAML:
     def transactions_configs(self) -> list:
         """Return the loaded TransactionsConfig objects."""
         if not self._transactions_configs:
-            self._transactions_configs = []
+            configs = []
+            onlys = []
             for transactions_config_hash in self.config:
+                skip = transactions_config_hash.get("skip", "false")
+                only = transactions_config_hash.get("only", "false")
+                if str(only).lower() == "true":
+                    onlys.append(transactions_config_hash)
+                if str(skip).lower() != "true":
+                    configs.append(transactions_config_hash)
+
+            if len(onlys) > 0:
+                configs = onlys
+
+            self._transactions_configs = []
+            for transactions_config_hash in configs:
                 self._transactions_configs += \
                     [TransactionsConfig(**transactions_config_hash)]
-
         return self._transactions_configs

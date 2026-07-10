@@ -3,17 +3,11 @@
 import yaml
 
 from ..portfolio import Portfolio
+from .portfolio_loader import PortfolioLoader
 
 
-class PortfolioLoaderYAML:
+class PortfolioLoaderYAML(PortfolioLoader):
     """This class loads a portfolio defined by a YAML format."""
-
-    def __init__(self, filename: str) -> None:
-        self.filename = filename
-        self._portfolio = None
-        self._raw = None
-        self._cash = None
-        self._name = None
 
     @property
     def raw(self) -> dict:
