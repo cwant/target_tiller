@@ -186,7 +186,9 @@ class FilesHelper:
             # Resolve relative path
             this_dir = None
             if path_type == "current_dir":
-                this_dir = "."
+                # Try the directory that the virtual env is in first?
+                venv = os.environ.get("VIRTUAL_ENV")
+                this_dir = Path(venv).resolve().parent if venv else "."
             elif path_type == "code_dir":
                 this_dir = Path(__file__).resolve().parent.parent.parent
             elif path_type == "demo_dir":
