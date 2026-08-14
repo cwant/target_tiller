@@ -49,17 +49,20 @@ class TestPortfolio:
 
         # WTF (25000.0) + LOL (15000.0) + NG (0.0)
         assert portfolio.targeted_value(targets) == 40000.0
+        assert portfolio.non_targeted_holdings_value(targets) == 40000.0
         # Total value of holdings only ...
         assert portfolio.holdings_value == 80000.0
 
         # targeted_value divided by total value of holdings
-        assert portfolio.targeted_proportion(targets) == 0.5
+        assert portfolio.targeted_proportion_of_holdings(targets) == 0.5
 
         # Include cash ...
         assert portfolio.total_value == 100000.0
 
         # targeted_value divided by total value including cash
-        assert portfolio.targeted_proportion_including_cash(targets) == 0.4
+        assert portfolio.targeted_proportion(targets) == 0.4
+        assert portfolio.non_targeted_holdings_proportion(targets) == 0.4
+        assert portfolio.cash_proportion == 0.2
 
         # Distance from ideal targets ...
         distance2_wtf = (25000.0 / 40000.0 - 0.40)**2
@@ -73,13 +76,18 @@ class TestPortfolio:
         assert portfolio.weight("WHY") == 1 / 8
 
         # Some corner cases
-        assert portfolio.targeted_value(None) is None
-        assert portfolio.targeted_proportion(None) is None
-        assert portfolio.targeted_proportion_including_cash(None) is None
-        assert portfolio.holding("HAMBURGER") == 0
+        assert portfolio.targeted_value(None) == 0
+        assert portfolio.targeted_proportion(None) == 0
+        assert portfolio.targeted_proportion_of_holdings(None) == 0
+        assert portfolio.holding("HAMBURGER").value == 0
         assert portfolio.weight("HAMBURGER") == 0
         portfolio4 = Portfolio({})
-        assert portfolio4.targeted_proportion(targets) == 0
+        assert portfolio4.total_value == 0
+        assert portfolio4.holdings_value == 0
+        assert portfolio4.cash == 0
+        assert portfolio4.targeted_proportion(targets) is None
+        assert portfolio4.non_targeted_holdings_proportion(targets) is None
+        assert portfolio4.cash_proportion is None
         portfolio4.name = "Set the name"
         assert portfolio4.name == "Set the name"
         portfolio5 = Portfolio({"LOL": 0})

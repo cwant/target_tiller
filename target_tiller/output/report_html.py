@@ -50,6 +50,10 @@ class ReportHTML(Reporter):
                     "Total portfolio value: "\
                     f"<b>${portfolio.total_value:,.2f}</b><br></p>")
 
+    def _balance_report(self, portfolio: "Portfolio", targets: "Targets") -> None:
+        self.append("<p><b>Balance: "\
+                    f"{portfolio.balance(targets):.1%}</b></p>")
+
     def _generate_style(self) -> str:
         return f'<style>{open(self.stylesheet, encoding="utf-8").read()}'\
             '</style>\n'
@@ -86,11 +90,12 @@ class ReportHTML(Reporter):
 
         self.append(f"<p>{comment}</p>\n")
 
-        self._value_report(initial_portfolio)
-
         self.append("\n<h2>Initial portfolio</h2>\n")
 
+        self._value_report(initial_portfolio)
+        self._balance_report(initial_portfolio, targets)
         self._portfolio_report(initial_portfolio, targets)
+        self._proportion_report(initial_portfolio, targets)
 
         actual_change = final_portfolio.actual_change(initial_portfolio)
         final_portfolio.cash = initial_portfolio.cash - actual_change
@@ -103,8 +108,11 @@ class ReportHTML(Reporter):
         self._transaction_report(transactions)
 
         self.append("\n<h2>Final portfolio</h2>\n")
-        self._portfolio_report(final_portfolio, targets)
+
         self._value_report(final_portfolio)
+        self._balance_report(final_portfolio, targets)
+        self._portfolio_report(final_portfolio, targets)
+        self._proportion_report(final_portfolio, targets)
 
         self.append("</div>\n")
 
@@ -129,6 +137,32 @@ class ReportHTML(Reporter):
 
         return buffer
 
+    def _proportion_report(self, portfolio: "Portfolio", targets: "Targets") -> None:
+        table = "<table>"
+        table += "<tr>"\
+            "<th><b>Holding type</b></th>"\
+            "<th>Amount</th>"\
+            "<th>Proportion</th>"\
+            "</tr>"
+        table += "<tr>"\
+            "<td><b>Targeted Holdings</b></td>"\
+            f"<td>${portfolio.targeted_value(targets):,.2f}</td>"\
+            f"<td><b>{portfolio.targeted_proportion(targets):.1%}</b></td>"\
+            "</tr>"
+        table += "<tr>"\
+            "<td><b>Other Holdings</b></td>"\
+            f"<td>${portfolio.non_targeted_holdings_value(targets):,.2f}</td>"\
+            f"<td><b>{portfolio.non_targeted_holdings_proportion(targets):.1%}</b></td>"\
+            "</tr>"
+        table += "<tr>"\
+            "<td><b>Cash</b></td>"\
+            f"<td>${portfolio.cash:,.2f}</td>"\
+            f"<td><b>{portfolio.cash_proportion:.1%}</b></td>"\
+            "</tr>"
+        table += "</table>\n"
+
+        self.append(table)
+
     def _portfolio_report(self, portfolio: "Portfolio", targets: "Targets") -> None:
         targeted_portfolio = targets.filter_portfolio(portfolio)
 
@@ -148,13 +182,6 @@ class ReportHTML(Reporter):
         table += "</table>\n"
 
         self.append(table)
-        self.append("<p>Targeted value: "\
-                    f"<b>${portfolio.targeted_value(targets):,.2f}</b><br>"\
-                    "Targeted proportion: "\
-                    f"<b>{portfolio.targeted_proportion(targets):.1%}</b> "\
-                    "(including cash: "\
-                    f"{portfolio.targeted_proportion_including_cash(targets):.1%})<br>"\
-                    f"Balance: <b>{portfolio.balance(targets):.1%}</b></p>\n")
 
     def _transaction_report(self, transactions: list) -> None:
         table = "<table>"

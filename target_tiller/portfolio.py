@@ -80,7 +80,7 @@ class Portfolio:
     def targeted_value(self, targets: "Targets" = None) -> float:
         """What is the current value of only the holdings we are targeting?"""
         if not targets:
-            return None
+            return 0
 
         out = 0
         for symbol in sorted(set(list(self.symbols) + list(targets.symbols))):
@@ -91,24 +91,40 @@ class Portfolio:
 
     def targeted_proportion(self, targets: "Targets" = None) -> float:
         """The proportion of the portfolio that is taken up by securities
-        represented by the targets argument.
+        represented by the targets argument, including cash.
         """
-        if not targets:
+        if not self.total_value:
             return None
 
+        if not targets:
+            return 0
+
+        return self.targeted_value(targets) / self.total_value
+
+    def targeted_proportion_of_holdings(self, targets: "Targets" = None) -> float:
+        """The proportion of the portfolio that is taken up by securities
+        represented by the targets argument amount the other holdings.
+        """
         if self.holdings_value == 0:
+            return None
+
+        if not targets:
             return 0
 
         return self.targeted_value(targets) / self.holdings_value
 
-    def targeted_proportion_including_cash(self, targets: "Targets" = None) -> float:
-        """The proportion of the portfolio that is taken up by securities
-        represented by the targets argument, including cash.
+    def non_targeted_holdings_value(self, targets: "Targets" = None) -> float:
+        """The value of holdings that are not targeted."""
+        return self.holdings_value - self.targeted_value(targets)
+
+    def non_targeted_holdings_proportion(self, targets: "Targets" = None) -> float:
+        """The proportion of holdings in the total portfolio value
+        that are not targeted.
         """
-        if not targets:
+        if not self.total_value:
             return None
 
-        return self.targeted_value(targets) / self.total_value
+        return self.non_targeted_holdings_value(targets) / self.total_value
 
     def diff(self, other: "Portfolio") -> dict:
         """Returns a hash that provides the difference in value for each
@@ -183,12 +199,21 @@ class Portfolio:
     @property
     def cash(self) -> float:
         """The amount of cash held by the holdings."""
-        return self._cash
+        return self._cash or 0
 
     @cash.setter
     def cash(self, value: float) -> None:
         """Set the amount of cash held by the holdings."""
         self._cash = value
+
+    @property
+    def cash_proportion(self) -> float:
+        """The proportion of the total portfolio value that is cash."""
+        if not self.total_value:
+            return None
+
+        return self.cash / self.total_value
+
 
     @property
     def name(self) -> str:
@@ -213,7 +238,7 @@ class Portfolio:
     def holding(self, symbol: str) -> Holding:
         """Return the holding for a specific security (by symbol)."""
         if symbol not in self._holdings:
-            return 0
+            return Holding(symbol, 0.0)
 
         return self._holdings[symbol]
 
