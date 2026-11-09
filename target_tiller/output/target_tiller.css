@@ -12,3 +12,10 @@ div.rounded {
 .sell {
   background-color: #ffcccc;
 }
+
+div.skipped {
+  background-color: #fff8f8 !important;
+}
+h2.skipped {
+  color: #800000 !important;
+}

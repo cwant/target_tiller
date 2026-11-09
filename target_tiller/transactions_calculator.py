@@ -30,6 +30,10 @@ class TransactionsCalculator:
             balancer_class(portfolio=self.initial_portfolio,
                            targets=self.targets,
                            transactions_config=self.transactions_config)
+        if self.balancer.skip:
+            self.final_portfolio = self.initial_portfolio
+            self.transactions = []
+
         self.final_portfolio = \
             self.balancer.run().merge(self.initial_portfolio)
         self.transactions = \
@@ -51,3 +55,8 @@ class TransactionsCalculator:
                              "transactions": transactions_out,
                              "balance": self.final_portfolio.balance(self.targets)}
         return out
+
+    @property
+    def skip(self) -> bool:
+        """Should rebalancing be skipped?"""
+        return self.balancer.skip

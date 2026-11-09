@@ -50,6 +50,11 @@ class Balancer:
         """The greatest amount that can be purchased (per transaction)."""
         return self.transactions_config.maximum_transaction
 
+    @property
+    def skip(self) -> bool:
+        """Should rebalancing be skipped?"""
+        return len(self._transaction_modes()) == 0
+
     def holding(self, symbol: str) -> float:
         """The holding of an investment for the symbol."""
         return self.portfolio.holding(symbol)

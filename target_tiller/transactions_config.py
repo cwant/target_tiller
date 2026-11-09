@@ -2,7 +2,7 @@
 
 from typing import TYPE_CHECKING
 
-from .balancers import BuyOnlyBalancer, BuySellBalancer, SellOnlyBalancer
+from .balancers import BuyOnlyBalancer, BuySellBalancer, SellOnlyBalancer, SkipBalancer
 
 if TYPE_CHECKING:
     from .balancers import Balancer
@@ -81,7 +81,8 @@ class TransactionsConfig:
         balancer_class_map = {
             "buy_only": BuyOnlyBalancer,
             "buy_sell": BuySellBalancer,
-            "sell_only": SellOnlyBalancer
+            "sell_only": SellOnlyBalancer,
+            "skip": SkipBalancer,
         }
 
         if not self._balancer_class:

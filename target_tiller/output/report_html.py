@@ -74,7 +74,10 @@ class ReportHTML(Reporter):
         final_portfolio = transactions_calculator.final_portfolio
         transactions = transactions_calculator.transactions
 
-        self.append('<div class="rounded">\n')
+        if transactions_calculator.skip:
+            self.append('<div class="rounded skipped">\n')
+        else:
+            self.append('<div class="rounded">\n')
 
         if nickname:
             self.append(f"\n<h1>Account: {portfolio_name} ({nickname})</h1>\n")
@@ -101,6 +104,12 @@ class ReportHTML(Reporter):
         final_portfolio.cash = initial_portfolio.cash - actual_change
 
         action = "spent" if (actual_change >= 0) else "withdrew"
+
+        if transactions_calculator.skip:
+            self.append('\n<h2 class="skipped">Transactions skipped for '\
+                        f"{portfolio_name}!</h2>\n")
+            self.append("</div>\n")
+            return
 
         self.append(f"\n<h2>Transactions for {portfolio_name} "\
                     f"({action} \\${abs(actual_change):,.2f} "\

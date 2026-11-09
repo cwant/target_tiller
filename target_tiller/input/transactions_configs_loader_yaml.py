@@ -31,13 +31,18 @@ class TransactionsConfigsLoaderYAML:
             for transactions_config_hash in self.config:
                 skip = transactions_config_hash.get("skip", "false")
                 only = transactions_config_hash.get("only", "false")
-                if str(only).lower() == "true":
+                if str(skip).lower() == "true":
+                    transactions_config_hash["action"] = "skip"
+                elif str(only).lower() == "true":
                     onlys.append(transactions_config_hash)
-                if str(skip).lower() != "true":
-                    configs.append(transactions_config_hash)
+                configs.append(transactions_config_hash)
 
+            # An "only" was found, skip anything that isn't "only"
             if len(onlys) > 0:
-                configs = onlys
+                for transactions_config_hash in configs:
+                    only = transactions_config_hash.get("only", "false")
+                    if str(only).lower() != "true":
+                        transactions_config_hash["action"] = "skip"
 
             self._transactions_configs = []
             for transactions_config_hash in configs:
