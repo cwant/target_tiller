@@ -87,6 +87,8 @@ class ReportHTML(Reporter):
         transaction_type = "Spend" if (net_change >= 0) else "Withdrawal"
 
         comment = f"{transaction_type} amount: <b>${abs(net_change):,.2f}</b>"
+        if transactions_calculator.skip:
+            comment = ""
 
         if portfolio_filename:
             comment = f"Filename: {portfolio_filename}<br>{comment}"
